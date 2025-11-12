@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dialog Component Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 320px;
+            height: 100vh;
+            background: white;
+            padding: 24px;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 10000;
+        }
+
+        .controls h1 {
+            font-size: 20px;
+            margin-bottom: 24px;
+            color: #333;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #666;
+        }
+
+        .control-group select,
+        .control-group input[type="text"] {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle input[type="checkbox"] {
+            width: 40px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .preview-area {
+            margin-left: 320px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        /* Dialog Styles */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .dialog-overlay.hidden {
+            display: none;
+        }
+
+        .dialog-container {
+            background: white;
+            border-radius: 24px;
+            position: relative;
+            box-shadow: 0px 6px 9px 6px rgba(0,0,0,0.03), 0px 4px 4px 0px rgba(0,0,0,0.08);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dialog-container.large {
+            max-width: 920px;
+            width: 100%;
+        }
+
+        .dialog-container.medium {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .dialog-container.small {
+            max-width: 424px;
+            width: 100%;
+        }
+
+        .dialog-close-button {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 4;
+            background: #f5f5f5;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .dialog-close-button:hover {
+            background: #e0e0e0;
+        }
+
+        .dialog-close-button.hidden {
+            display: none;
+        }
+
+        .dialog-header {
+            position: relative;
+            border-bottom: 1px solid #e0e0e0;
+            z-index: 3;
+        }
+
+        .dialog-header.hidden {
+            display: none;
+        }
+
+        .dialog-header.no-close {
+            padding: 24px 24px 24px 24px;
+        }
+
+        .dialog-header.with-close {
+            padding: 24px 64px 24px 24px;
+        }
+
+        .dialog-header h2 {
+            font-size: 24px;
+            line-height: 32px;
+            font-weight: 500;
+            color: #000;
+        }
+
+        .dialog-content {
+            flex: 1;
+            overflow-y: auto;
+            z-index: 2;
+        }
+
+        .dialog-content.padding-on {
+            padding: 0 24px;
+        }
+
+        .dialog-content.padding-off {
+            padding: 0;
+        }
+
+        .dialog-footer {
+            position: relative;
+            border-top: 1px solid #e0e0e0;
+            padding: 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            z-index: 1;
+        }
+
+        .dialog-footer.hidden {
+            display: none;
+        }
+
+        .dialog-button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .dialog-button.primary {
+            background: #0066cc;
+            color: white;
+        }
+
+        .dialog-button.secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .placeholder-content {
+            padding: 112px;
+            background: #ffefef;
+            border: 1px dashed #b52222;
+            border-radius: 2px;
+            text-align: center;
+        }
+
+        .placeholder-content span {
+            color: #c71111;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .top-spacer, .bottom-spacer {
+            flex-shrink: 0;
+        }
+
+        .current-values {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .current-values h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+
+        .current-values pre {
+            font-size: 11px;
+            background: #f5f5f5;
+            padding: 12px;
+            border-radius: 4px;
+            overflow-x: auto;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <h1>Dialog Controls</h1>
+        
+        <div class="control-group">
+            <label>visible</label>
+            <div class="toggle">
+                <input type="checkbox" id="visible" checked>
+                <span id="visible-label">true</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>size</label>
+            <select id="size">
+                <option value="Large" selected>Large</option>
+                <option value="Medium">Medium</option>
+                <option value="Small">Small</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label>padding</label>
+            <div class="toggle">
+                <input type="checkbox" id="padding" checked>
+                <span id="padding-label">true</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>showClose</label>
+            <div class="toggle">
+                <input type="checkbox" id="showClose" checked>
+                <span id="showClose-label">true</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>showHeader</label>
+            <div class="toggle">
+                <input type="checkbox" id="showHeader" checked>
+                <span id="showHeader-label">true</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>showFooter</label>
+            <div class="toggle">
+                <input type="checkbox" id="showFooter" checked>
+                <span id="showFooter-label">true</span>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <label>title</label>
+            <input type="text" id="title" value="Dialog Title">
+        </div>
+
+        <div class="current-values">
+            <h3>Current Props</h3>
+            <pre id="props-display"></pre>
+        </div>
+    </div>
+
+    <div class="preview-area">
+        <div id="dialog" class="dialog-overlay">
+            <div id="dialog-container" class="dialog-container large">
+                <div id="top-spacer" class="top-spacer"></div>
+                
+                <button id="close-button" class="dialog-close-button">✕</button>
+                
+                <div id="dialog-header" class="dialog-header with-close">
+                    <h2 id="dialog-title">Dialog Title</h2>
+                </div>
+                
+                <div id="dialog-content" class="dialog-content padding-on">
+                    <div class="placeholder-content">
+                        <span>Placeholder</span>
+                    </div>
+                </div>
+                
+                <div id="dialog-footer" class="dialog-footer">
+                    <button class="dialog-button secondary">Cancel</button>
+                    <button class="dialog-button primary">Submit</button>
+                </div>
+
+                <div id="bottom-spacer" class="bottom-spacer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Size configurations based on Figma variables
+        const SIZES = {
+            Large: { maxWidth: 920, padding: 24 },
+            Medium: { maxWidth: 600, padding: 24 },
+            Small: { maxWidth: 424, padding: 24 }
+        };
+
+        // Get elements
+        const dialog = document.getElementById('dialog');
+        const dialogContainer = document.getElementById('dialog-container');
+        const closeButton = document.getElementById('close-button');
+        const dialogHeader = document.getElementById('dialog-header');
+        const dialogTitle = document.getElementById('dialog-title');
+        const dialogContent = document.getElementById('dialog-content');
+        const dialogFooter = document.getElementById('dialog-footer');
+        const topSpacer = document.getElementById('top-spacer');
+        const bottomSpacer = document.getElementById('bottom-spacer');
+        const propsDisplay = document.getElementById('props-display');
+
+        // Control elements
+        const visibleInput = document.getElementById('visible');
+        const sizeSelect = document.getElementById('size');
+        const paddingInput = document.getElementById('padding');
+        const showCloseInput = document.getElementById('showClose');
+        const showHeaderInput = document.getElementById('showHeader');
+        const showFooterInput = document.getElementById('showFooter');
+        const titleInput = document.getElementById('title');
+
+        // Labels
+        const visibleLabel = document.getElementById('visible-label');
+        const paddingLabel = document.getElementById('padding-label');
+        const showCloseLabel = document.getElementById('showClose-label');
+        const showHeaderLabel = document.getElementById('showHeader-label');
+        const showFooterLabel = document.getElementById('showFooter-label');
+
+        function updateDialog() {
+            const props = {
+                visible: visibleInput.checked,
+                size: sizeSelect.value,
+                padding: paddingInput.checked,
+                showClose: showCloseInput.checked,
+                showHeader: showHeaderInput.checked,
+                showFooter: showFooterInput.checked,
+                title: titleInput.value
+            };
+
+            // Update labels
+            visibleLabel.textContent = props.visible;
+            paddingLabel.textContent = props.padding;
+            showCloseLabel.textContent = props.showClose;
+            showHeaderLabel.textContent = props.showHeader;
+            showFooterLabel.textContent = props.showFooter;
+
+            // Update props display
+            propsDisplay.textContent = JSON.stringify(props, null, 2);
+
+            // 1. Visibility
+            dialog.classList.toggle('hidden', !props.visible);
+
+            // 2. Size
+            dialogContainer.className = 'dialog-container ' + props.size.toLowerCase();
+            dialogContainer.style.maxWidth = SIZES[props.size].maxWidth + 'px';
+
+            // 3. Padding
+            if (props.padding) {
+                dialogContent.className = 'dialog-content padding-on';
+                dialogContent.style.paddingLeft = SIZES[props.size].padding + 'px';
+                dialogContent.style.paddingRight = SIZES[props.size].padding + 'px';
+            } else {
+                dialogContent.className = 'dialog-content padding-off';
+                dialogContent.style.paddingLeft = '0';
+                dialogContent.style.paddingRight = '0';
+            }
+
+            // 4. Show Close Button
+            closeButton.classList.toggle('hidden', !props.showClose);
+            
+            // Adjust header padding based on close button
+            if (props.showHeader) {
+                if (props.showClose) {
+                    dialogHeader.className = 'dialog-header with-close';
+                } else {
+                    dialogHeader.className = 'dialog-header no-close';
+                }
+            }
+
+            // 5. Show Header
+            dialogHeader.classList.toggle('hidden', !props.showHeader);
+            
+            // Top spacer - show 24px when header is hidden
+            if (props.showHeader) {
+                topSpacer.style.height = '0px';
+            } else {
+                topSpacer.style.height = '24px';
+            }
+
+            // 6. Show Footer
+            dialogFooter.classList.toggle('hidden', !props.showFooter);
+            
+            // Bottom spacer - show 24px when footer is hidden
+            if (props.showFooter) {
+                bottomSpacer.style.height = '0px';
+            } else {
+                bottomSpacer.style.height = '24px';
+            }
+
+            // 7. Title
+            dialogTitle.textContent = props.title;
+        }
+
+        // Add event listeners
+        visibleInput.addEventListener('change', updateDialog);
+        sizeSelect.addEventListener('change', updateDialog);
+        paddingInput.addEventListener('change', updateDialog);
+        showCloseInput.addEventListener('change', updateDialog);
+        showHeaderInput.addEventListener('change', updateDialog);
+        showFooterInput.addEventListener('change', updateDialog);
+        titleInput.addEventListener('input', updateDialog);
+
+        closeButton.addEventListener('click', () => {
+            alert('Close button clicked!');
+        });
+
+        // Initial render
+        updateDialog();
+    </script>
+</body>
+</html>
+
