@@ -1,12 +1,38 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Dialog } from './Dialog';
+import { action } from '@storybook/addon-actions';
 import React from 'react';
 import { View, Text } from 'react-native';
+import { Dialog, type DialogProps, type DialogSize } from './Dialog';
 import { Button } from '../Button';
 
-const meta: Meta<typeof Dialog> = {
+type DialogStoryArgs = {
+  visible: NonNullable<DialogProps['visible']>;
+  title: NonNullable<DialogProps['title']>;
+  bodyText: string;
+  dialogSize: DialogSize;
+  showHeader: boolean;
+  showFooter: boolean;
+  showClose: boolean;
+  padding: boolean;
+};
+
+const buildModes = ({
+  dialogSize,
+  showHeader,
+  showFooter,
+  showClose,
+  padding,
+}: DialogStoryArgs): NonNullable<DialogProps['modes']> => ({
+  'Dialog/Size': dialogSize,
+  'Dialog/Header': showHeader ? 'True' : 'False',
+  'Dialog/Footer': showFooter ? 'True' : 'False',
+  'Dialog/Close': showClose ? 'True' : 'False',
+  'Boolean/Padding': padding ? 'On' : 'Off',
+});
+
+const meta = {
   title: 'Components/Dialog',
-  component: Dialog,
+  component: Dialog as unknown as React.FC<DialogStoryArgs>,
   parameters: {
     layout: 'fullscreen',
     docs: {
@@ -18,316 +44,119 @@ const meta: Meta<typeof Dialog> = {
   },
   tags: ['autodocs'],
   argTypes: {
-    size: {
+    dialogSize: {
       control: 'select',
       options: ['Large', 'Medium', 'Small'],
-      description: 'Size of the dialog',
-    },
-    padding: {
-      control: 'boolean',
-      description: 'Whether to show padding around the dialog',
-    },
-    showClose: {
-      control: 'boolean',
-      description: 'Whether to show the close button',
+      description: 'Dialog size mode',
     },
     showHeader: {
       control: 'boolean',
-      description: 'Whether to show the header',
+      description: 'Toggle the header via Dialog/Header mode',
     },
     showFooter: {
       control: 'boolean',
-      description: 'Whether to show the footer',
+      description: 'Toggle the footer via Dialog/Footer mode',
     },
-    title: {
-      control: 'text',
-      description: 'Dialog title',
-    },
-    visible: {
+    showClose: {
       control: 'boolean',
-      description: 'Whether the dialog is visible',
+      description: 'Toggle the close button via Dialog/Close mode',
     },
-    footer: {
-      control: false,
-      description: 'Footer content (typically buttons)',
+    padding: {
+      control: 'boolean',
+      description: 'Toggle Boolean/Padding mode',
     },
-    children: {
-      control: false,
-      description: 'Content to display in the dialog body',
+    bodyText: {
+      control: 'text',
+      description: 'Dialog body text content',
     },
   },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button
-            label="Cancel"
-            emphasis="Medium"
-            size="Medium"
-            showStart={false}
-            showEnd={false}
-          />
-          <Button
-            label="Submit"
-            emphasis="High"
-            size="Medium"
-            showStart={false}
-            showEnd={false}
-          />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>
-          Placeholder
-        </Text>
-      </View>
-    </Dialog>
-  ),
-};
+  render: ({
+    dialogSize,
+    showHeader,
+    showFooter,
+    showClose,
+    padding,
+    bodyText,
+    visible,
+    title,
+  }: DialogStoryArgs) => {
+    const modes = buildModes({
+      dialogSize,
+      showHeader,
+      showFooter,
+      showClose,
+      padding,
+      bodyText,
+      visible,
+      title,
+    });
+
+    return (
+      <Dialog
+        visible={visible}
+        title={title}
+        modes={modes}
+        onClose={action('onClose')}
+        footer={
+          <>
+            <Button
+              label="Cancel"
+              emphasis="Medium"
+              size="Medium"
+              showStart={false}
+              showEnd={false}
+              onPress={action('cancel')}
+            />
+            <Button
+              label="Submit"
+              emphasis="High"
+              size="Medium"
+              showStart={false}
+              showEnd={false}
+              onPress={action('submit')}
+            />
+          </>
+        }
+      >
+        <View
+          style={{
+            padding: 32,
+            backgroundColor: '#ffefef',
+            borderWidth: 1,
+            borderColor: '#b52222',
+            borderStyle: 'dashed',
+            borderRadius: 8,
+          }}
+        >
+          <Text
+            style={{
+              textAlign: 'center',
+              color: '#c71111',
+              fontSize: 18,
+              fontWeight: 'bold',
+            }}
+          >
+            {bodyText}
+          </Text>
+        </View>
+      </Dialog>
+    );
+  },
+  args: {
+    visible: true,
+    title: 'Dialog Title',
+    bodyText: 'Placeholder content for the dialog body.',
+    dialogSize: 'Large',
+    showHeader: true,
+    showFooter: true,
+    showClose: true,
+    padding: true,
+  },
+} satisfies Meta<DialogStoryArgs>;
 
 export default meta;
-type Story = StoryObj<typeof Dialog>;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: true,
-    showClose: true,
-    showHeader: true,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button
-            label="Cancel"
-            emphasis="Medium"
-            size="Medium"
-            showStart={false}
-            showEnd={false}
-          />
-          <Button
-            label="Submit"
-            emphasis="High"
-            size="Medium"
-            showStart={false}
-            showEnd={false}
-          />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>
-          Placeholder
-        </Text>
-      </View>
-    </Dialog>
-  ),
-};
+export const Playground: Story = {};
 
-export const Large: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: true,
-    showClose: true,
-    showHeader: true,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button label="Cancel" emphasis="Medium" size="Medium" showStart={false} showEnd={false} />
-          <Button label="Submit" emphasis="High" size="Medium" showStart={false} showEnd={false} />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const Medium: Story = {
-  args: {
-    visible: true,
-    size: 'Medium',
-    padding: true,
-    showClose: true,
-    showHeader: true,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button label="Cancel" emphasis="Medium" size="Medium" showStart={false} showEnd={false} />
-          <Button label="Submit" emphasis="High" size="Medium" showStart={false} showEnd={false} />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const Small: Story = {
-  args: {
-    visible: true,
-    size: 'Small',
-    padding: true,
-    showClose: true,
-    showHeader: true,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button label="Cancel" emphasis="Medium" size="Medium" showStart={false} showEnd={false} />
-          <Button label="Submit" emphasis="High" size="Medium" showStart={false} showEnd={false} />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const NoPadding: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: false,
-    showClose: true,
-    showHeader: true,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button label="Cancel" emphasis="Medium" size="Medium" showStart={false} showEnd={false} />
-          <Button label="Submit" emphasis="High" size="Medium" showStart={false} showEnd={false} />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const NoClose: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: true,
-    showClose: false,
-    showHeader: true,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button label="Cancel" emphasis="Medium" size="Medium" showStart={false} showEnd={false} />
-          <Button label="Submit" emphasis="High" size="Medium" showStart={false} showEnd={false} />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const NoHeader: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: true,
-    showClose: true,
-    showHeader: false,
-    showFooter: true,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog
-      {...args}
-      footer={
-        <>
-          <Button label="Cancel" emphasis="Medium" size="Medium" showStart={false} showEnd={false} />
-          <Button label="Submit" emphasis="High" size="Medium" showStart={false} showEnd={false} />
-        </>
-      }
-    >
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const NoFooter: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: true,
-    showClose: true,
-    showHeader: true,
-    showFooter: false,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog {...args}>
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
-
-export const MinimalDialog: Story = {
-  args: {
-    visible: true,
-    size: 'Large',
-    padding: false,
-    showClose: false,
-    showHeader: false,
-    showFooter: false,
-    title: 'Dialog Title',
-  },
-  render: (args) => (
-    <Dialog {...args}>
-      <View style={{ padding: 112, backgroundColor: '#ffefef', borderWidth: 1, borderColor: '#b52222', borderStyle: 'dashed', borderRadius: 2 }}>
-        <Text style={{ textAlign: 'center', color: '#c71111', fontSize: 22, fontWeight: 'bold' }}>Placeholder</Text>
-      </View>
-    </Dialog>
-  ),
-};
 
